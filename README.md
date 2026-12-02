@@ -73,7 +73,7 @@ Katalog und Konfiguration
   E) Export   I) V4 importieren   C) Konfigurationsvorschau
   F) FreeLLMs-Quellen   G) Free-API-Kandidaten
 
-  0) Ende
+  T) Tool aktualisieren   0) Ende
 ```
 
 | Auswahl | Funktion |
@@ -87,6 +87,7 @@ Katalog und Konfiguration
 | U | Websites, API-Key-Portale und API Base URLs anzeigen |
 | E | Katalog zusammenführen und ZIP exportieren |
 | C | Konfigurationsvorschau öffnen. Das Ergebnis bleibt bis Enter sichtbar. |
+| T | Katalog-Tool manuell per Git aktualisieren und anschließend neu starten. |
 | 0 | Beenden |
 
 Jede Abfrage muss mit `j` bestätigt werden. Die Schlüsseleingabe erfolgt verdeckt. Bei optionaler Authentifizierung darf der Schlüssel leer bleiben; bei erforderlicher Authentifizierung überspringt eine leere Eingabe den Anbieter. Das Menü erscheint anschließend erneut. Nummern können sich durch manuelle Änderungen der Registry ändern.

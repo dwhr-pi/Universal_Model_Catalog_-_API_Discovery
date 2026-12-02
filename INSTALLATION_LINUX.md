@@ -285,7 +285,13 @@ Die neueste ZIP-Datei kann zur weiteren Auswertung hochgeladen werden. Vor dem T
 
 ## 14. Zukünftige Updates
 
-Ab der Version mit Update-Funktion im Hauptverzeichnis des Checkouts:
+### Katalog-Tool manuell aktualisieren
+
+Im Hauptmenü `T` wählen und mit `j` bestätigen. Nach erfolgreicher
+Aktualisierung endet die laufende Sitzung. Starte das Tool erneut mit
+`bash model_catalog.sh`, damit der neue Programmstand geladen wird.
+
+Der gleiche Ablauf funktioniert im Hauptverzeichnis des Git-Checkouts direkt im Terminal:
 
 ```bash
 cd ~/Universal_Model_Catalog_-_API_Discovery
@@ -307,6 +313,27 @@ aktualisieren. Bei bereits geänderten Dateien zuerst `git status -sb` prüfen.
 git pull --ff-only
 bash model_catalog.sh
 ```
+
+### Ubuntu-Systemwerkzeuge aktualisieren
+
+Die Werkzeuge aus Abschnitt 1 kannst du separat über die Ubuntu-Paketverwaltung
+aktualisieren. `--only-upgrade` beschränkt den Befehl auf bereits installierte
+Pakete aus dieser Liste.
+
+```bash
+sudo apt update
+sudo apt install --only-upgrade git bash python3 python3-venv curl jq zip unzip ca-certificates
+```
+
+Separat installierte Anwendungen wie Ollama, Qwen Code oder OpenClaw
+aktualisierst du über ihren jeweiligen Installationsweg. Wenn sie aus dem
+übergeordneten KI-Setup stammen, folge der dortigen Anleitung für das jeweilige
+Tool.
+
+### Modellkatalog und Qwen-Export aktualisieren
+
+Anbieterabfragen aktualisieren die gespeicherten Modelllisten. Wähle dafür
+einen Anbieter unter `P` oder eine Gruppe über `A`, `B`, `L` oder `G`.
 
 Den Qwen-Desktop-Export kannst du auf Ubuntu aus dem vorhandenen
 Discovery-Ordner erzeugen, etwa für die spätere Verwendung unter Windows:

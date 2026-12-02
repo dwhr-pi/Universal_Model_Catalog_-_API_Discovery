@@ -36,8 +36,8 @@ if [[ ${1:-} == --update || ${1:-} == --export-qwen-desktop ]]; then
     printf 'Katalogstand: %s → %s\n' "$before" "$(git rev-parse --short HEAD)"
     exit 0
 fi
-exec python3 - "$@" <<'PY'
-import json, os, sys, csv, shlex, io, pathlib, urllib.request, urllib.parse, urllib.error, getpass, datetime, tempfile, zipfile, re
+exec python3 - "${BASH_SOURCE[0]}" "$@" <<'PY'
+import json, os, sys, csv, shlex, io, pathlib, urllib.request, urllib.parse, urllib.error, getpass, datetime, tempfile, zipfile, re, subprocess
 root=pathlib.Path(os.environ.get('MODEL_CATALOG_DIR',str(pathlib.Path.home()/'ai-model-catalog'/'discovery')))
 root.mkdir(parents=True,exist_ok=True)
 registry=root/'providers.json'
@@ -377,6 +377,24 @@ def browse_providers():
             print('Ungültige Auswahl')
 
 
+def update_tool():
+    print('\n=== TOOL-UPDATE | Universal Model Catalog ===\n')
+    if ask('Programmdateien aus dem eingerichteten Git-Upstream aktualisieren? [j/N]: ').lower() != 'j':
+        return False
+    launcher = pathlib.Path(sys.argv[1]).resolve()
+    try:
+        result = subprocess.run(['bash', str(launcher), '--update'], check=False)
+    except OSError as exc:
+        print(f'Tool-Update konnte nicht gestartet werden: {exc}')
+    else:
+        if result.returncode == 0:
+            print('Tool-Update abgeschlossen. Starte den Katalog erneut mit: bash model_catalog.sh')
+            return True
+        print('Tool-Update nicht abgeschlossen. Prüfe die Meldung oben.')
+    ask('\nEnter für das Hauptmenü … ')
+    return False
+
+
 while True:
     print('\n=== UNIVERSAL MODEL CATALOG V2.2 ===')
     print('Anbieter')
@@ -385,10 +403,13 @@ while True:
     print('\nKatalog und Konfiguration')
     print('  E) Export   I) V4 importieren   C) Konfigurationsvorschau')
     print('  F) FreeLLMs-Quellen   G) Free-API-Kandidaten')
-    print('\n  0) Ende')
+    print('\n  T) Tool aktualisieren   0) Ende')
     c=ask('Auswahl: ').lower()
     if c=='0': break
     if c=='p': browse_providers()
+    elif c=='t':
+        if update_tool():
+            break
     elif c=='a': run(providers)
     elif c=='b': run([e for e in providers if e['id'].startswith('alibaba-')])
     elif c=='l': run([e for e in providers if e['base_url'].startswith('http://127.0.0.1')])

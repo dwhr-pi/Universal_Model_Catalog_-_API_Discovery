@@ -348,7 +348,7 @@ def free_sources():
     print('Quellen sind Recherchematerial, keine Modellfreigabe. Menü G fragt registrierte Kandidaten direkt ab.')
 
 def browse_providers():
-    page_size = 12
+    page_size = 25
     page = 0
     last_page = (len(providers) - 1) // page_size
     while True:

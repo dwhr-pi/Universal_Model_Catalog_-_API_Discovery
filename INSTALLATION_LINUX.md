@@ -201,7 +201,7 @@ Zusätzliche Menüpunkte:
 
 | Auswahl | Funktion |
 |---|---|
-| P | Anbieterliste mit 12 Einträgen pro Seite, `W` weiter, `V` zurück, `0` Hauptmenü |
+| P | Anbieterliste mit 25 Einträgen pro Seite, `W` weiter, `V` zurück, `0` Hauptmenü |
 | I | Vorhandenen V4-Modellkatalog importieren |
 | C | Konfigurationsvorschau in eigener Ansicht. Enter kehrt nach dem Ergebnis zum Hauptmenü zurück. |
 | F | FreeLLMs-Quellen herunterladen |

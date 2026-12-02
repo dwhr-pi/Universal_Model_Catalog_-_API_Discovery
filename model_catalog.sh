@@ -15,8 +15,113 @@ def entry(id,base,path='/models',adapter='openai',auth='bearer'):
 defaults=[entry('openai','https://api.openai.com/v1'),entry('openrouter','https://openrouter.ai/api/v1',auth='optional'),entry('requesty','https://router.requesty.ai/v1'),entry('requesty-eu','https://router.eu.requesty.ai/v1'),entry('gemini','https://generativelanguage.googleapis.com/v1beta',adapter='gemini',auth='google'),entry('ollama-cloud','https://ollama.com','/api/tags','ollama'),entry('ollama-local','http://127.0.0.1:11434','/api/tags','ollama','none'),entry('anthropic','https://api.anthropic.com/v1',adapter='anthropic',auth='anthropic'),entry('mistral','https://api.mistral.ai/v1'),entry('groq','https://api.groq.com/openai/v1'),entry('deepseek','https://api.deepseek.com/v1'),entry('xai','https://api.x.ai/v1'),entry('cerebras','https://api.cerebras.ai/v1'),entry('together','https://api.together.xyz/v1'),entry('fireworks','https://api.fireworks.ai/inference/v1'),entry('nvidia','https://integrate.api.nvidia.com/v1'),entry('lm-studio','http://127.0.0.1:1234/v1',auth='optional'),entry('vllm','http://127.0.0.1:8000/v1',auth='optional'),entry('litellm','http://127.0.0.1:4000/v1',auth='optional'),entry('llama-cpp','http://127.0.0.1:8080/v1',auth='optional')]
 for name,region,ws in [('beijing','cn-beijing','ws-gvnk3ghsa18nkr18'),('frankfurt','eu-central-1','ws-sebyo8d7xi4qbf5l'),('virginia','us-east-1','ws-1koq7vg18btzcgyk'),('singapore','ap-southeast-1','ws-yjxmh4v5krqm6zxi'),('hongkong','cn-hongkong','ws-wnq6iia2neqg0hie'),('tokyo','ap-northeast-1','ws-p40vvwki5qogthqc')]:
     e=entry('alibaba-'+name,f'https://{ws}.{region}.maas.aliyuncs.com/api/v1',adapter='alibaba'); e.update(region=region,inference_base_url=e['base_url'].replace('/api/v1','/compatible-mode/v1')); defaults.append(e)
+# V1.1: Anbieter-Websites und Key-Portale (keine Zugangsdaten).
+link_metadata = {'openai': {'website_url': 'https://openai.com',
+            'api_key_url': 'https://platform.openai.com/api-keys',
+            'api_key_note': 'API Keys im Konto verwalten'},
+ 'openrouter': {'website_url': 'https://openrouter.ai',
+                'api_key_url': 'https://openrouter.ai/keys',
+                'api_key_note': 'API Keys im Konto verwalten'},
+ 'requesty': {'website_url': 'https://www.requesty.ai',
+              'api_key_url': 'https://app.requesty.ai/api-keys',
+              'api_key_note': 'API Keys im Konto verwalten'},
+ 'requesty-eu': {'website_url': 'https://www.requesty.ai',
+                 'api_key_url': 'https://app.requesty.ai/api-keys',
+                 'api_key_note': 'API Keys im Konto verwalten'},
+ 'gemini': {'website_url': 'https://ai.google.dev',
+            'api_key_url': 'https://aistudio.google.com/apikey',
+            'api_key_note': 'API Keys im Konto verwalten'},
+ 'ollama-cloud': {'website_url': 'https://ollama.com',
+                  'api_key_url': 'https://ollama.com/settings/keys',
+                  'api_key_note': 'API Keys im Konto verwalten'},
+ 'ollama-local': {'website_url': 'https://ollama.com',
+                  'api_key_url': None,
+                  'api_key_note': 'Kein API-Key erforderlich'},
+ 'anthropic': {'website_url': 'https://www.anthropic.com',
+               'api_key_url': 'https://console.anthropic.com/settings/keys',
+               'api_key_note': 'API Keys im Konto verwalten'},
+ 'mistral': {'website_url': 'https://mistral.ai',
+             'api_key_url': 'https://console.mistral.ai/api-keys',
+             'api_key_note': 'API Keys im Konto verwalten'},
+ 'groq': {'website_url': 'https://groq.com',
+          'api_key_url': 'https://console.groq.com/keys',
+          'api_key_note': 'API Keys im Konto verwalten'},
+ 'deepseek': {'website_url': 'https://www.deepseek.com',
+              'api_key_url': 'https://platform.deepseek.com/api_keys',
+              'api_key_note': 'API Keys im Konto verwalten'},
+ 'xai': {'website_url': 'https://x.ai',
+         'api_key_url': 'https://console.x.ai',
+         'api_key_note': 'Konsole: Team → API Keys'},
+ 'cerebras': {'website_url': 'https://www.cerebras.ai',
+              'api_key_url': 'https://cloud.cerebras.ai/platform',
+              'api_key_note': 'Plattform: API Keys'},
+ 'together': {'website_url': 'https://www.together.ai',
+              'api_key_url': 'https://api.together.ai/settings/api-keys',
+              'api_key_note': 'API Keys im Konto verwalten'},
+ 'fireworks': {'website_url': 'https://fireworks.ai',
+               'api_key_url': 'https://fireworks.ai/account/api-keys',
+               'api_key_note': 'API Keys im Konto verwalten'},
+ 'nvidia': {'website_url': 'https://build.nvidia.com',
+            'api_key_url': 'https://build.nvidia.com',
+            'api_key_note': 'Modell wählen → Get API Key'},
+ 'lm-studio': {'website_url': 'https://lmstudio.ai',
+               'api_key_url': None,
+               'api_key_note': 'Schlüssel lokal bzw. durch Administrator '
+                               'konfigurieren; kein zentrales Key-Portal'},
+ 'vllm': {'website_url': 'https://github.com/vllm-project/vllm',
+          'api_key_url': None,
+          'api_key_note': 'Schlüssel lokal bzw. durch Administrator '
+                          'konfigurieren; kein zentrales Key-Portal'},
+ 'litellm': {'website_url': 'https://github.com/BerriAI/litellm',
+             'api_key_url': None,
+             'api_key_note': 'Schlüssel lokal bzw. durch Administrator '
+                             'konfigurieren; kein zentrales Key-Portal'},
+ 'llama-cpp': {'website_url': 'https://github.com/ggml-org/llama.cpp',
+               'api_key_url': None,
+               'api_key_note': 'Schlüssel lokal bzw. durch Administrator '
+                               'konfigurieren; kein zentrales Key-Portal'},
+ 'alibaba-beijing': {'website_url': 'https://www.alibabacloud.com/product/modelstudio',
+                     'api_key_url': 'https://modelstudio.console.alibabacloud.com/cn-beijing/model/settings/api-key',
+                     'api_key_note': 'Passenden Workspace und Region wählen'},
+ 'alibaba-frankfurt': {'website_url': 'https://www.alibabacloud.com/product/modelstudio',
+                       'api_key_url': 'https://modelstudio.console.alibabacloud.com/eu-central-1/model/settings/api-key',
+                       'api_key_note': 'Passenden Workspace und Region wählen'},
+ 'alibaba-virginia': {'website_url': 'https://www.alibabacloud.com/product/modelstudio',
+                      'api_key_url': 'https://modelstudio.console.alibabacloud.com/us-east-1/model/settings/api-key',
+                      'api_key_note': 'Passenden Workspace und Region wählen'},
+ 'alibaba-singapore': {'website_url': 'https://www.alibabacloud.com/product/modelstudio',
+                       'api_key_url': 'https://modelstudio.console.alibabacloud.com/ap-southeast-1/model/settings/api-key',
+                       'api_key_note': 'Passenden Workspace und Region wählen'},
+ 'alibaba-hongkong': {'website_url': 'https://www.alibabacloud.com/product/modelstudio',
+                      'api_key_url': 'https://modelstudio.console.alibabacloud.com/cn-hongkong/model/settings/api-key',
+                      'api_key_note': 'Passenden Workspace und Region wählen'},
+ 'alibaba-tokyo': {'website_url': 'https://www.alibabacloud.com/product/modelstudio',
+                   'api_key_url': 'https://modelstudio.console.alibabacloud.com/ap-northeast-1/model/settings/api-key',
+                   'api_key_note': 'Passenden Workspace und Region wählen'}}
+for e in defaults:
+    e.update(link_metadata[e['id']])
 if not registry.exists(): save(registry,defaults)
 providers=json.loads(registry.read_text())
+changed=False
+for e in providers:
+    for k,v in link_metadata.get(e['id'],{}).items():
+        if k not in e:
+            e[k]=v; changed=True
+if changed:
+    save(registry,providers)
+def show_links(e):
+    print('Website: '+(e.get('website_url') or 'Nicht hinterlegt'))
+    print('API-Key-Portal: '+(e.get('api_key_url') or 'Kein Portal hinterlegt'))
+    if e.get('api_key_note'): print('Hinweis: '+e['api_key_note'])
+    print('API Base URL: '+e['base_url'])
+    if e.get('inference_base_url'): print('Inference Base URL: '+e['inference_base_url'])
+def public_link(prompt):
+    v=ask(prompt)
+    if not v: return None
+    u=urllib.parse.urlsplit(v)
+    if u.scheme!='https' or not u.hostname or u.username or u.password or u.query or any(ord(c)<32 for c in v):
+        raise ValueError('Nur öffentliche HTTPS-Links ohne Zugangsdaten oder Query-Parameter')
+    return v
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,*a,**kw): return None
 opener=urllib.request.build_opener(NoRedirect())
@@ -28,6 +133,7 @@ def fetch(e):
     if not re.fullmatch(r'[a-zA-Z0-9_-]+',id) or u.username or u.password or u.query or u.fragment or not path.startswith('/') or path.startswith('//') or '?' in path or '#' in path: raise ValueError('Ungültige Konfiguration')
     if u.scheme!='https' and not (u.scheme=='http' and u.hostname in ('localhost','127.0.0.1','::1')): raise ValueError('HTTPS erforderlich (außer Loopback)')
     print('\n'+id+' | '+base+path)
+    show_links(e)
     if ask('Abfragen? [j/N]: ').lower()!='j': return 'ÜBERSPRUNGEN'
     headers={'Accept':'application/json'}
     if auth!='none':
@@ -82,15 +188,18 @@ def export():
             if p.exists(): z.write(p,p.name)
     print(target, '| Angebote:',len(data))
 while True:
-    print('\n=== UNIVERSAL MODEL CATALOG ===')
+    print('\n=== UNIVERSAL MODEL CATALOG V1.1 ===')
     for i,e in enumerate(providers,1): print(f'{i:2}) {e["id"]}')
-    print('A) Alle Anbieter  B) Alibaba  L) Lokale Server  N) Neuer Anbieter  E) Export  0) Ende')
+    print('A) Alle Anbieter  B) Alibaba  L) Lokale Server  N) Neuer Anbieter  U) Anbieter-URLs  E) Export  0) Ende')
     c=ask('Auswahl: ').lower()
     if c=='0': break
     if c=='a': run(providers)
     elif c=='b': run([e for e in providers if e['id'].startswith('alibaba-')])
     elif c=='l': run([e for e in providers if e['base_url'].startswith('http://127.0.0.1')])
     elif c=='e': export()
+    elif c=='u':
+        for e in providers:
+            print('\n'+e['id']); show_links(e)
     elif c=='n':
         id=ask('Eindeutiger Anbietername: ')
         if not re.fullmatch(r'[a-zA-Z0-9_-]+',id) or any(e['id']==id for e in providers): print('Ungültig oder vorhanden'); continue
@@ -98,7 +207,14 @@ while True:
         if adapter not in ('openai','gemini','alibaba','ollama','anthropic') or auth not in ('bearer','optional','none','google','anthropic'): print('Ungültig'); continue
         u=urllib.parse.urlsplit(base)
         if u.username or u.password or u.query or u.fragment or not u.hostname or not path.startswith('/') or '?' in path or '#' in path: print('Ungültige URL'); continue
-        providers.append(entry(id,base,path,adapter,auth)); save(registry,providers)
+        try:
+            website=public_link('Website (optional): ')
+            portal=public_link('API-Key-Portal (optional, niemals den Key eingeben): ')
+        except ValueError as ex:
+            print(ex); continue
+        e=entry(id,base,path,adapter,auth)
+        e.update(website_url=website,api_key_url=portal)
+        providers.append(e); save(registry,providers)
     elif c.isdigit() and 1<=int(c)<=len(providers): run([providers[int(c)-1]])
     else: print('Ungültige Auswahl')
 PY

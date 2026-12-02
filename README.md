@@ -1,4 +1,4 @@
-# Universal Model Catalog & API Discovery V1.1
+# Universal Model Catalog & API Discovery V2.2
 
 Universelles, erweiterbares Modellkatalog- und API-Discovery-Tool für lokale KI-Server, Cloud-Anbieter und API-Gateways.
 
@@ -12,7 +12,7 @@ Modellangebote werden pro Anbieter und Region erfasst. Identische Modell-IDs bei
 
 ## 2. Funktionsumfang
 
-- 26 vorkonfigurierte API-Zugänge, darunter sechs Alibaba-Regionen.
+- 27 vorkonfigurierte API-Zugänge, darunter sechs Alibaba-Regionen.
 - Interaktives Menü für Einzel- und Gruppenabfragen.
 - Fünf API-Adapter und fünf Authentifizierungsarten.
 - Erweiterbare Anbieterregistrierung ohne Quellcodeänderung.
@@ -91,6 +91,7 @@ Bei einem abweichenden Downloadordner den Pfad entsprechend anpassen.
 24) alibaba-singapore
 25) alibaba-hongkong
 26) alibaba-tokyo
+27) jan
 A) Alle Anbieter  B) Alibaba  L) Lokale Server
 N) Neuer Anbieter  U) Anbieter-URLs  E) Export  0) Ende
 ```
@@ -138,6 +139,7 @@ Jede Abfrage muss mit `j` bestätigt werden. Die Schlüsseleingabe erfolgt verde
 | `lm-studio` | `http://127.0.0.1:1234/v1` | `/models` | `optional` |
 | `vllm` | `http://127.0.0.1:8000/v1` | `/models` | `optional` |
 | `litellm` | `http://127.0.0.1:4000/v1` | `/models` | `optional` |
+| `jan` | `http://127.0.0.1:1337/v1` | `/models` | `optional` |
 | `llama-cpp` | `http://127.0.0.1:8080/v1` | `/models` | `optional` |
 
 Die Ports sind Vorgaben und können an die lokale Installation angepasst werden.
@@ -182,6 +184,7 @@ Die Links werden vor jeder Abfrage und über Menüpunkt `U` angezeigt. Sie sind 
 | `lm-studio` | [Website](https://lmstudio.ai) | Lokal / kein zentrales Portal – Schlüssel lokal bzw. durch Administrator konfigurieren; kein zentrales Key-Portal |
 | `vllm` | [Website](https://github.com/vllm-project/vllm) | Lokal / kein zentrales Portal – Schlüssel lokal bzw. durch Administrator konfigurieren; kein zentrales Key-Portal |
 | `litellm` | [Website](https://github.com/BerriAI/litellm) | Lokal / kein zentrales Portal – Schlüssel lokal bzw. durch Administrator konfigurieren; kein zentrales Key-Portal |
+| `jan` | [Website](https://jan.ai/) · [GitHub](https://github.com/janhq/jan) | Local API Server in Jan; kein zentrales Key-Portal |
 | `llama-cpp` | [Website](https://github.com/ggml-org/llama.cpp) | Lokal / kein zentrales Portal – Schlüssel lokal bzw. durch Administrator konfigurieren; kein zentrales Key-Portal |
 | `alibaba-beijing` | [Website](https://www.alibabacloud.com/product/modelstudio) | [API-Key-Portal](https://modelstudio.console.alibabacloud.com/cn-beijing/model/settings/api-key) – Passenden Workspace und Region wählen |
 | `alibaba-frankfurt` | [Website](https://www.alibabacloud.com/product/modelstudio) | [API-Key-Portal](https://modelstudio.console.alibabacloud.com/eu-central-1/model/settings/api-key) – Passenden Workspace und Region wählen |
@@ -390,8 +393,95 @@ flowchart TD
 
 ## 16. Prüfstatus und bekannte Grenzen
 
-Die README basiert auf dem vorhandenen Quellcode von `model_catalog.sh`. Die 26 Einträge sind vorkonfiguriert, aber nicht sämtlich live verifiziert. Modelllisten können eingeschränkt, unvollständig oder kontospezifisch sein. Alibaba-Pagination setzt voraus, dass eine Seite mit weniger als 20 Einträgen das Ende markiert. Leere Listen können als erfolgreicher Abruf gespeichert werden. Die lokale Gruppenauswahl erkennt in V1 nur das Präfix `http://127.0.0.1`. Es gibt keine automatische Dienstsuche, keinen unbeaufsichtigten Aktualisierungsmodus und keine automatische Zusammenführung mit älteren Exporten.
+Die README basiert auf dem vorhandenen Quellcode von `model_catalog.sh`. Die 27 Einträge sind vorkonfiguriert, aber nicht sämtlich live verifiziert. Modelllisten können eingeschränkt, unvollständig oder kontospezifisch sein. Alibaba-Pagination setzt voraus, dass eine Seite mit weniger als 20 Einträgen das Ende markiert. Leere Listen können als erfolgreicher Abruf gespeichert werden. Die lokale Gruppenauswahl erkennt in V1 nur das Präfix `http://127.0.0.1`. Es gibt keine automatische Dienstsuche, keinen unbeaufsichtigten Aktualisierungsmodus und keine automatische Zusammenführung mit älteren Exporten.
 
 ## 17. Lizenz
 
 Für dieses Skript wurde hier keine eigenständige Lizenz festgelegt. Vor Veröffentlichung ist die gewünschte Lizenz ausdrücklich festzulegen und mit der Lizenz des übergeordneten Projekts abzugleichen. Die Lizenzen externer Programme, Modelle und API-Dienste gelten unabhängig davon.
+
+
+## V2.2 – Installation aus Git und Auto-Konfiguration
+
+Die V1.1-Kapitel oben beschreiben die weiterhin vorhandene Discovery-Funktion. V2 ergänzt I und C. Benötigt Python >= 3.9.
+
+```bash
+sudo apt update
+sudo apt install -y git bash python3
+# URL des eigenen Repositorys einsetzen (noch kein separates Repo bestätigt):
+read -rp "Git-Repository URL: " REPO
+git clone "$REPO" ~/Universal-Model-Catalog
+cd ~/Universal-Model-Catalog
+# Falls die Dateien in einem Unterordner liegen, zuerst dorthin wechseln.
+chmod 700 model_catalog.sh
+bash -n model_catalog.sh
+./model_catalog.sh
+```
+
+Alternativ die drei Dateien dieses Pakets in ein Verzeichnis entpacken und dort starten. A fragt alle registrierten Anbieter nach Einzelbestätigung ab, B Alibaba, L lokale Server, N neue Anbieter, U URLs, E ZIP-Export. I importiert den vorhandenen unified-model-catalog-v4.zip. Aktuelle erfolgreiche Discovery-Daten ersetzen für den Index jeweils die ältere Anbietergruppe; Rohdaten bleiben erhalten. C erzeugt die sortierte CSV und Konfigurationsvorschauen. Die lokale Auswahl ist Standard; Cloud-Vorschau ausdrücklich mit `cloud`. Nullpreis bedeutet nicht kostenloser Zugang. Unbekannte Preise bleiben unbekannt. Kompatibilität ist eine konservative Heuristik; viele Modelle mit fehlenden Metadaten werden ausgeschlossen (excluded.json). Ollama-Cloud-Zugänge werden nicht generiert. Kein Inferenztest.
+
+### Qwen Code und OpenClaw
+
+Die Vorschau liegt unter `~/ai-model-catalog/discovery/configuration-preview/`. Die API-Schlüssel werden pro Anbieter während der Sitzung im Speicher gehalten. C bietet optional eine separate private Shell-Datei mit den für die Vorschau benötigten Schlüsseln an. Sie ist Klartext, Modus 0600, niemals in Git oder ZIP aufnehmen. Alternativ die Namen in required-env.txt direkt in der Zielumgebung setzen. Keine Schlüssel in settings.json schreiben. Für lokale Ollama-Routen kann ein Dummy-Key erforderlich sein. Andere lokale Server können eigene Authentifizierung benötigen.
+
+```bash
+python3 apply_config.py qwen ~/.qwen/settings.json
+# Nach Prüfung der Vorschau und Kostenschutz, explizit:
+python3 apply_config.py qwen ~/.qwen/settings.json --apply
+# OpenClaw, Pfad ggf. anpassen:
+python3 apply_config.py openclaw ~/.openclaw/openclaw.json
+python3 apply_config.py openclaw ~/.openclaw/openclaw.json --apply
+```
+
+Das Hilfsskript erwartet striktes JSON (kein JSON5/JSONC), erstellt vor Änderungen eine Sicherung und ergänzt statt zu ersetzen. Bestehende OpenClaw-Provider werden übersprungen; bestehende Standardmodelle und Auth-Einstellungen bleiben unverändert. Kein automatischer Neustart. OpenClaw-Preview enthält nur Kandidaten mit bekannten Kontext- und Output-Limits. Installierte Versionen prüfen. Qwen nutzt dokumentierte modelProviders-Arrays, envKey und baseUrl. OpenClaw nutzt models.providers.
+
+Windows Desktop: WSL und Windows sind getrennte Umgebungen. Für Windows-Qwen den tatsächlichen Windows-Pfad wählen, etwa:
+
+```bash
+WINHOME=$(cmd.exe /c 'echo %USERPROFILE%' | tr -d '\r')
+python3 apply_config.py qwen "$(wslpath "$WINHOME")/.qwen/settings.json"
+```
+
+Schlüssel über Windows-Umgebungsvariablen mit den Namen aus required-env.txt setzen und Desktop neu starten; WSL-Shell-Exports allein reichen nicht. Windows-Dateirechte separat kontrollieren. Für Linux-CLI optional `source ~/ai-model-catalog/discovery/private-credentials.sh` in der eigenen Shell vor dem Programmstart. Keine untrusted Shell-Dateien sourcen.
+
+### Weitere Programme
+
+Kandidaten: LiteLLM (zentraler Proxy), Open WebUI (Verbindungen), Roo/Kilo Code, Claude Code, Codex, Niki-mein_Jarvis sowie eigene Coding-Nachbauten. Jeweilige installierte Version, Konfigurationsschema und Repository prüfen; keine automatische Änderung implementiert. LM Studio, vLLM und llama.cpp sind Modellserver, deren Modelllisten erfasst werden können, keine automatisch konfigurierten Clients. Der CSV-Index ist die gemeinsame Grundlage.
+
+### Kostenschutz
+
+Cloud-Vorschau kann kostenpflichtige Routen enthalten. Nicht übernehmen oder nutzen, bevor ein tatsächlicher serverseitiger Kostenschutz eingerichtet ist oder eine ausdrückliche Kostenfreigabe erfolgt. Die exportierte Policy ist deklarativ und nicht durchgesetzt. Auch lokal können Server Cloud-Fallbacks anbieten. Bestehende Konfigurationen werden nicht gesperrt. Keine Garantie für kostenlose Nutzung. Die Konfigurationsanwendung ist bewusst ein separater bestätigter Schritt.
+
+Dokumentation: https://qwenlm.github.io/qwen-code-docs/en/users/configuration/model-providers/ und https://docs.openclaw.ai/gateway/config-tools/custom-providers .
+
+V2 wurde lokal auf Syntax und Offline-Import/Vorschau geprüft; keine Live-Kompatibilitäts- oder Inferenztests. Für Veröffentlichung die privaten Alibaba-Workspace-Adressen ersetzen.
+
+## V2.2 – Jan.ai
+
+Jan installieren, ein lokales Modell herunterladen und den Local API Server in den Einstellungen starten. Port, API-Präfix und Schlüssel prüfen. Standardannahme: `http://127.0.0.1:1337/v1`. Menü `27` (bei unveränderter Standardliste), `L` oder `A` erfasst Jan; `U` zeigt die Links. Bestehende Registrierungen werden um Jan ergänzt, ohne eigene Einträge zu überschreiben. Bei Windows/WSL muss der Server aus WSL erreichbar sein; Loopback ist nicht immer gemeinsam. Keine öffentliche Freigabe ohne Authentifizierung.
+
+Test ohne Inferenz (bei aktivierter Authentifizierung Schlüssel über das Skript eingeben): `curl -sS http://127.0.0.1:1337/v1/models`.
+
+Jan kann auch Cloud-Modelle vermitteln. Daher werden Jan-Modelle nicht pauschal als kostenlos oder lokal klassifiziert. Die CSV enthält alle erfassten IDs; Qwen-Cloud-Vorschau enthält nur Kandidaten mit belegten Chat-Metadaten, OpenClaw zusätzlich nur mit bekannten Kontext- und Ausgabelimits. Ein einfacher /models-Eintrag genügt nicht. Keine automatische Änderung der Jan-eigenen Einstellungen. Kein Live-Test mit Jan durchgeführt.
+
+
+## V2.2 – FreeLLMs Discovery
+
+FreeLLMs (https://freellms.org/, https://github.com/freellms/awesome-freellm-apis) ist ein Verzeichnis, kein bestätigter Inferenzgateway. F lädt die öffentlichen README-Quellen ohne Schlüssel und speichert Rohdaten und Recherchelinks; G fragt die registrierten API-Kandidaten nach Einzelbestätigung direkt ab. Keine automatische Übernahme fremder URLs oder Modell-IDs. Keine Inferenz. Die Quellen werden nicht als kostenlose Zugangsbestätigung gewertet.
+
+Die folgenden 11 neuen Adapter-Vorgaben sind Kandidaten (nicht live getestet). Konsole und Endpunkt vor Schlüsselverwendung prüfen. Bestehende Registrierung bleibt erhalten. Insgesamt 38 Standardzugänge.
+
+| Anbieter | API Base URL | Website | Schlüsselportal / Einstieg |
+|---|---|---|---|
+| modelscope | https://api-inference.modelscope.cn/v1 | https://modelscope.cn | https://modelscope.cn/my/myaccesstoken |
+| siliconflow | https://api.siliconflow.com/v1 | https://siliconflow.com | https://cloud.siliconflow.com/account/ak |
+| zai | https://api.z.ai/api/paas/v4 | https://z.ai | https://z.ai/manage-apikey/apikey-list |
+| sambanova | https://api.sambanova.ai/v1 | https://sambanova.ai | https://cloud.sambanova.ai/apis |
+| llm7 | https://api.llm7.io/v1 | https://llm7.io | https://llm7.io |
+| ovh-anonymous | https://oai.endpoints.kepler.ai.cloud.ovh.net/v1 | https://www.ovhcloud.com | https://www.ovhcloud.com/en/public-cloud/ai-endpoints/ |
+| opencode-zen | https://opencode.ai/zen/v1 | https://opencode.ai/zen | https://opencode.ai/zen |
+| kilo | https://api.kilo.ai/api/gateway | https://kilo.ai | https://app.kilo.ai |
+| axforge | https://api.axforge.ai/v1 | https://axforge.ai | https://axforge.ai |
+| runcrate | https://api.runcrate.ai/v1 | https://runcrate.ai | https://runcrate.ai |
+| huggingface | https://router.huggingface.co/v1 | https://huggingface.co | https://huggingface.co/settings/tokens |
+
+Cloudflare, GitHub Models, Cohere, Pollinations und AI Horde benötigen weitere Prüfung bzw. Adapter; nicht als implementiert behandeln. Qwen/OpenClaw können wie bisher Vorschauen erzeugen, falls Chat-Metadaten vorliegen. Jan selbst wird nicht automatisch konfiguriert. Anonyme OVH-Abfrage niemals mit einem kostenpflichtigen Schlüssel verbinden. Kein Kostenschutz zur Laufzeit.

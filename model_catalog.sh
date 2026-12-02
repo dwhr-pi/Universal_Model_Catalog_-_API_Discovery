@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 umask 077
+if [[ ${1:-} == --export-qwen-desktop ]]; then
+    shift
+    script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+    exec python3 "$script_dir/export_qwen_desktop.py" "$@"
+fi
 exec python3 - "$@" <<'PY'
 import json, os, sys, csv, shlex, io, pathlib, urllib.request, urllib.parse, urllib.error, getpass, datetime, tempfile, zipfile, re
 root=pathlib.Path(os.environ.get('MODEL_CATALOG_DIR',str(pathlib.Path.home()/'ai-model-catalog'/'discovery')))

@@ -485,3 +485,42 @@ Die folgenden 11 neuen Adapter-Vorgaben sind Kandidaten (nicht live getestet). K
 | huggingface | https://router.huggingface.co/v1 | https://huggingface.co | https://huggingface.co/settings/tokens |
 
 Cloudflare, GitHub Models, Cohere, Pollinations und AI Horde benötigen weitere Prüfung bzw. Adapter; nicht als implementiert behandeln. Qwen/OpenClaw können wie bisher Vorschauen erzeugen, falls Chat-Metadaten vorliegen. Jan selbst wird nicht automatisch konfiguriert. Anonyme OVH-Abfrage niemals mit einem kostenpflichtigen Schlüssel verbinden. Kein Kostenschutz zur Laufzeit.
+## Qwen Code Desktop unter Windows – kostenlose Coding-Modellrouten exportieren
+
+Im Projektordner mit Python 3.9 oder neuer unter PowerShell ausführen:
+
+```powershell
+python .\export_qwen_desktop.py --catalog-zip "$HOME\Downloads\unified-model-catalog-v3.zip" --output-dir "$HOME\Downloads"
+```
+
+Bei einem vorhandenen Discovery-Verzeichnis reicht `--root "C:\Pfad\zum\discovery"`.
+Ohne `--root` gilt `MODEL_CATALOG_DIR` oder `$HOME\ai-model-catalog\discovery`.
+Der Export liest dort den OpenRouter-Snapshot und gegebenenfalls den importierten
+V4-Katalog. `--catalog-zip` akzeptiert zusätzlich Katalogarchive V2, V3 und V4.
+Unter Bash ist der Export auch über `bash model_catalog.sh --export-qwen-desktop`
+mit denselben Optionen erreichbar.
+
+Der Export gleicht die konkreten OpenRouter-`:free`-IDs aus diesen Daten mit
+der offiziellen Modellliste ab. Exportiert werden Modelle mit Texteingabe,
+Textausgabe, Tool Calling, Chat Completions und durchgängig ausgewiesenem
+Nullpreis. Der Abruf nutzt einen öffentlichen GET ohne Schlüssel. Tarif,
+Verfügbarkeit und Limits können sich ändern. Free-Router-Aliase, andere
+Anbieter und unbekannte Preise bleiben außerhalb dieses Exports.
+
+Die neue Datei `qwen-desktop-free.*.settings.fragment.json` enthält nur den
+Abschnitt `modelProviders`. Bestehende Windows-Einstellungen werden beim
+Export weder gelesen noch geschrieben. Um die Routen zu übernehmen, sichere
+`%USERPROFILE%\.qwen\settings.json` und ergänze die Einträge unter
+`modelProviders.openai`. Bei gleichen Modell-IDs und Basis-URLs ersetze einen
+älteren Eintrag bewusst, damit seine Routing-Parameter keinen Vorrang haben.
+Hinterlege den OpenRouter-Schlüssel als `OPENROUTER_API_KEY` in der Umgebung,
+die Qwen Code Desktop beim Start erhält. Wähle die gewünschte Route in der App.
+
+Die exportierten Routen setzen bei OpenRouter einen Höchstpreis von null und
+deaktivieren dort Provider-Fallbacks. Das betrifft diese Routen. Bereits
+eingerichtete Modelle oder andere Aufrufe der App werden dadurch nicht
+beschränkt. Es werden keine Modelle automatisch ausgewählt und keine
+Inferenztests ausgeführt.
+
+[Qwen-Konfigurationsschema](https://qwenlm.github.io/qwen-code-docs/en/users/configuration/model-providers/) ·
+[OpenRouter-Routingparameter](https://openrouter.ai/docs/guides/routing/provider-selection)

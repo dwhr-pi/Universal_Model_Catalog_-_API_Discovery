@@ -64,47 +64,29 @@ Bei einem abweichenden Downloadordner den Pfad entsprechend anpassen.
 ## 5. Bedienung
 
 ```text
-=== UNIVERSAL MODEL CATALOG V1.1 ===
- 1) openai
- 2) openrouter
- 3) requesty
- 4) requesty-eu
- 5) gemini
- 6) ollama-cloud
- 7) ollama-local
- 8) anthropic
- 9) mistral
-10) groq
-11) deepseek
-12) xai
-13) cerebras
-14) together
-15) fireworks
-16) nvidia
-17) lm-studio
-18) vllm
-19) litellm
-20) llama-cpp
-21) alibaba-beijing
-22) alibaba-frankfurt
-23) alibaba-virginia
-24) alibaba-singapore
-25) alibaba-hongkong
-26) alibaba-tokyo
-27) jan
-A) Alle Anbieter  B) Alibaba  L) Lokale Server
-N) Neuer Anbieter  U) Anbieter-URLs  E) Export  0) Ende
+=== UNIVERSAL MODEL CATALOG V2.2 ===
+Anbieter
+  P) Anbieterliste   A) Alle Anbieter   B) Alibaba   L) Lokale Server
+  N) Neuer Anbieter  U) Anbieter-URLs
+
+Katalog und Konfiguration
+  E) Export   I) V4 importieren   C) Konfigurationsvorschau
+  F) FreeLLMs-Quellen   G) Free-API-Kandidaten
+
+  0) Ende
 ```
 
 | Auswahl | Funktion |
 |---|---|
 | Nummer | Einzelnen Anbieter abfragen |
+| P | Anbieterliste öffnen, mit W und V blättern und mit 0 zurückkehren |
 | A | Alle registrierten Anbieter nacheinander anbieten |
 | B | Anbieter mit ID-Präfix `alibaba-` abfragen |
 | L | Anbieter mit Base URL beginnend mit `http://127.0.0.1` abfragen |
 | N | Neuen Anbieter registrieren |
 | U | Websites, API-Key-Portale und API Base URLs anzeigen |
 | E | Katalog zusammenführen und ZIP exportieren |
+| C | Konfigurationsvorschau öffnen. Das Ergebnis bleibt bis Enter sichtbar. |
 | 0 | Beenden |
 
 Jede Abfrage muss mit `j` bestätigt werden. Die Schlüsseleingabe erfolgt verdeckt. Bei optionaler Authentifizierung darf der Schlüssel leer bleiben; bei erforderlicher Authentifizierung überspringt eine leere Eingabe den Anbieter. Das Menü erscheint anschließend erneut. Nummern können sich durch manuelle Änderungen der Registry ändern.
@@ -407,10 +389,9 @@ Die V1.1-Kapitel oben beschreiben die weiterhin vorhandene Discovery-Funktion. V
 ```bash
 sudo apt update
 sudo apt install -y git bash python3
-# URL des eigenen Repositorys einsetzen (noch kein separates Repo bestätigt):
-read -rp "Git-Repository URL: " REPO
-git clone "$REPO" ~/Universal-Model-Catalog
-cd ~/Universal-Model-Catalog
+cd ~
+git clone https://github.com/dwhr-pi/Universal_Model_Catalog_-_API_Discovery.git
+cd ~/Universal_Model_Catalog_-_API_Discovery
 # Falls die Dateien in einem Unterordner liegen, zuerst dorthin wechseln.
 chmod 700 model_catalog.sh
 bash -n model_catalog.sh

@@ -407,10 +407,9 @@ Die V1.1-Kapitel oben beschreiben die weiterhin vorhandene Discovery-Funktion. V
 ```bash
 sudo apt update
 sudo apt install -y git bash python3
-# URL des eigenen Repositorys einsetzen (noch kein separates Repo bestätigt):
-read -rp "Git-Repository URL: " REPO
-git clone "$REPO" ~/Universal-Model-Catalog
-cd ~/Universal-Model-Catalog
+cd ~
+git clone https://github.com/dwhr-pi/Universal_Model_Catalog_-_API_Discovery.git
+cd ~/Universal_Model_Catalog_-_API_Discovery
 # Falls die Dateien in einem Unterordner liegen, zuerst dorthin wechseln.
 chmod 700 model_catalog.sh
 bash -n model_catalog.sh

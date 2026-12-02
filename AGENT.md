@@ -3,7 +3,7 @@
 ## 1. Projektidentität
 
 - Projekt: Universal Model Catalog & API Discovery
-- Repository: https://github.com/dwhr-pi/Universal_Model_Catalog_-_API_Discovery_V1
+- Repository: https://github.com/dwhr-pi/Universal_Model_Catalog_-_API_Discovery
 - Übergeordnetes KI-Setup: https://github.com/dwhr-pi/OpenClaw-AI_Infrastructure-_Ultimate_Setup
 - Dokumentationssprache: Deutsch
 - Programmiersprachen: Python und Bash

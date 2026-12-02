@@ -17,19 +17,19 @@ jq --version
 
 ## 2. Repository klonen
 
-[GitHub-Repository](https://github.com/dwhr-pi/Universal_Model_Catalog_-_API_Discovery_V1)
+[GitHub-Repository](https://github.com/dwhr-pi/Universal_Model_Catalog_-_API_Discovery)
 
 ```bash
 cd ~
-git clone https://github.com/dwhr-pi/Universal_Model_Catalog_-_API_Discovery_V1.git
-cd ~/Universal_Model_Catalog_-_API_Discovery_V1
+git clone https://github.com/dwhr-pi/Universal_Model_Catalog_-_API_Discovery.git
+cd ~/Universal_Model_Catalog_-_API_Discovery
 ls -lah
 ```
 
 Der Standardbranch war bei der letzten Prüfung `master`. Bei einer vorhandenen Installation:
 
 ```bash
-cd ~/Universal_Model_Catalog_-_API_Discovery_V1
+cd ~/Universal_Model_Catalog_-_API_Discovery
 git pull --ff-only origin master
 ```
 
@@ -45,7 +45,7 @@ grep 'UNIVERSAL MODEL CATALOG' model_catalog.sh
 ## 4. Skript starten
 
 ```bash
-cd ~/Universal_Model_Catalog_-_API_Discovery_V1
+cd ~/Universal_Model_Catalog_-_API_Discovery
 chmod 700 model_catalog.sh
 bash -n model_catalog.sh && ./model_catalog.sh
 ```
@@ -136,7 +136,7 @@ done
 Das zuvor bereitgestellte `Universal_Model_Catalog_V2.2.zip` herunterladen. Es enthält `model_catalog.sh`, `apply_config.py` und `README.md`. Bei WSL gegebenenfalls den Windows-Downloadpfad anstelle von `~/Downloads` verwenden.
 
 ```bash
-cd ~/Universal_Model_Catalog_-_API_Discovery_V1
+cd ~/Universal_Model_Catalog_-_API_Discovery
 ```
 
 Die folgenden Schritte in einer Subshell ausführen, damit bei Fehlern keine weiteren Schritte erfolgen. Vorhandene ungesicherte Änderungen vorher mit `git status` prüfen.
@@ -175,7 +175,7 @@ Für den Push ist GitHub-Authentifizierung erforderlich.
 ## 9. V2.2 starten
 
 ```bash
-cd ~/Universal_Model_Catalog_-_API_Discovery_V1
+cd ~/Universal_Model_Catalog_-_API_Discovery
 ./model_catalog.sh
 ```
 
@@ -223,7 +223,7 @@ Im Menü `C` wählen. Sortierung: `a` nach Anbieter, `m` nach Modell, `k` nach K
 ### Linux
 
 ```bash
-cd ~/Universal_Model_Catalog_-_API_Discovery_V1
+cd ~/Universal_Model_Catalog_-_API_Discovery
 python3 apply_config.py qwen ~/.qwen/settings.json
 ```
 
@@ -284,7 +284,7 @@ Die neueste ZIP-Datei kann zur weiteren Auswertung hochgeladen werden. Vor dem T
 ## 14. Zukünftige Updates
 
 ```bash
-cd ~/Universal_Model_Catalog_-_API_Discovery_V1
+cd ~/Universal_Model_Catalog_-_API_Discovery
 git pull --ff-only origin master
 chmod 700 model_catalog.sh
 bash -n model_catalog.sh && ./model_catalog.sh

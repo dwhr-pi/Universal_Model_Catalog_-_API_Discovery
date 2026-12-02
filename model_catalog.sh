@@ -1,10 +1,40 @@
 #!/usr/bin/env bash
 set -euo pipefail
 umask 077
-if [[ ${1:-} == --export-qwen-desktop ]]; then
+if [[ ${1:-} == --update || ${1:-} == --export-qwen-desktop ]]; then
+    command="$1"
     shift
-    script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-    exec python3 "$script_dir/export_qwen_desktop.py" "$@"
+    script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+    if [[ $command == --export-qwen-desktop ]]; then
+        exec python3 "$script_dir/export_qwen_desktop.py" "$@"
+    fi
+    if (( $# )); then
+        printf 'Aufruf: bash model_catalog.sh --update\n' >&2
+        exit 2
+    fi
+    cd -- "$script_dir"
+    if ! git_root="$(git rev-parse --show-toplevel 2>/dev/null)" || [[ ! $git_root -ef . ]]; then
+        printf 'Update benötigt einen Git-Checkout mit model_catalog.sh im Hauptverzeichnis.\n' >&2
+        exit 1
+    fi
+    if ! git rev-parse --symbolic-full-name '@{upstream}' >/dev/null 2>&1; then
+        printf 'Für den aktuellen Branch ist kein Git-Upstream eingerichtet. Prüfe git branch -vv.\n' >&2
+        exit 1
+    fi
+    tracked_changes="$(git -c core.fileMode=false status --porcelain --untracked-files=no)"
+    if [[ -n $tracked_changes ]]; then
+        printf 'Update abgebrochen: Es gibt lokale Änderungen an versionierten Dateien. Prüfe git status.\n' >&2
+        exit 1
+    fi
+    before="$(git rev-parse --short HEAD)"
+    git fetch
+    if ! git merge-base --is-ancestor HEAD '@{upstream}'; then
+        printf 'Update abgebrochen: Der Git-Upstream enthält den lokalen Stand nicht. Prüfe git status -sb.\n' >&2
+        exit 1
+    fi
+    git -c core.fileMode=false merge --ff-only --no-overwrite-ignore '@{upstream}'
+    printf 'Katalogstand: %s → %s\n' "$before" "$(git rev-parse --short HEAD)"
+    exit 0
 fi
 exec python3 - "$@" <<'PY'
 import json, os, sys, csv, shlex, io, pathlib, urllib.request, urllib.parse, urllib.error, getpass, datetime, tempfile, zipfile, re
@@ -317,21 +347,62 @@ def free_sources():
     if results: save(root/'free-source-index.json',results)
     print('Quellen sind Recherchematerial, keine Modellfreigabe. Menü G fragt registrierte Kandidaten direkt ab.')
 
+def browse_providers():
+    page_size = 12
+    page = 0
+    last_page = (len(providers) - 1) // page_size
+    while True:
+        print(f'\n=== ANBIETER | Seite {page + 1}/{last_page + 1} ===')
+        start = page * page_size
+        for i, provider in enumerate(providers[start:start + page_size], start + 1):
+            print(f'{i:2}) {provider["id"]}')
+        print()
+        options = [label for available, label in (
+            (page > 0, 'V) Vorherige Seite'),
+            (page < last_page, 'W) Nächste Seite'),
+            (True, '0) Hauptmenü'),
+        ) if available]
+        print('  '.join(options))
+        choice = ask('Anbieternummer oder Navigation: ').lower()
+        if choice in ('', '0'):
+            return
+        if choice == 'v' and page > 0:
+            page -= 1
+        elif choice == 'w' and page < last_page:
+            page += 1
+        elif choice.isdecimal() and len(choice) <= len(str(len(providers))) and 1 <= int(choice) <= len(providers):
+            run([providers[int(choice) - 1]])
+            ask('Enter für die Anbieterliste … ')
+        else:
+            print('Ungültige Auswahl')
+
+
 while True:
     print('\n=== UNIVERSAL MODEL CATALOG V2.2 ===')
-    for i,e in enumerate(providers,1): print(f'{i:2}) {e["id"]}')
-    print('A) Alle Anbieter  B) Alibaba  L) Lokale Server  N) Neuer Anbieter  U) Anbieter-URLs  E) Export  I) V4 importieren  C) Konfigurationsvorschau  F) FreeLLMs Quellen  G) Free-API Kandidaten  0) Ende')
+    print('Anbieter')
+    print('  P) Anbieterliste   A) Alle Anbieter   B) Alibaba   L) Lokale Server')
+    print('  N) Neuer Anbieter  U) Anbieter-URLs')
+    print('\nKatalog und Konfiguration')
+    print('  E) Export   I) V4 importieren   C) Konfigurationsvorschau')
+    print('  F) FreeLLMs-Quellen   G) Free-API-Kandidaten')
+    print('\n  0) Ende')
     c=ask('Auswahl: ').lower()
     if c=='0': break
-    if c=='a': run(providers)
+    if c=='p': browse_providers()
+    elif c=='a': run(providers)
     elif c=='b': run([e for e in providers if e['id'].startswith('alibaba-')])
     elif c=='l': run([e for e in providers if e['base_url'].startswith('http://127.0.0.1')])
     elif c=='e': export()
     elif c=='f': free_sources()
     elif c=='g': run([e for e in providers if e['id'] in {x[0] for x in free_candidates} or e['id'] in ('gemini','groq','openrouter','requesty','mistral','nvidia','cerebras')])
-    elif c in ('i','c'):
-        try: import_v4() if c=='i' else configs()
+    elif c=='i':
+        try: import_v4()
         except Exception as ex: print('FEHLER:',type(ex).__name__)
+    elif c=='c':
+        print('\n=== KONFIGURATIONSVORSCHAU ===\n')
+        try: configs()
+        except Exception as ex: print('FEHLER:',type(ex).__name__)
+        ask('\nEnter für das Hauptmenü … ')
     elif c=='u':
         for e in providers:
             print('\n'+e['id']); show_links(e)

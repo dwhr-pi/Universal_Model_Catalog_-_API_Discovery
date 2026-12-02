@@ -17,37 +17,38 @@ jq --version
 
 ## 2. Repository klonen
 
-[GitHub-Repository](https://github.com/dwhr-pi/Universal_Model_Catalog_-_API_Discovery_V1)
+[GitHub-Repository](https://github.com/dwhr-pi/Universal_Model_Catalog_-_API_Discovery)
 
 ```bash
 cd ~
-git clone https://github.com/dwhr-pi/Universal_Model_Catalog_-_API_Discovery_V1.git
-cd ~/Universal_Model_Catalog_-_API_Discovery_V1
+git clone https://github.com/dwhr-pi/Universal_Model_Catalog_-_API_Discovery.git
+cd ~/Universal_Model_Catalog_-_API_Discovery
 ls -lah
 ```
 
-Der Standardbranch war bei der letzten Prüfung `master`. Bei einer vorhandenen Installation:
+Bei einer vorhandenen Installation folge [Abschnitt 14](#14-zukünftige-updates)
+im Hauptverzeichnis deines Git-Checkouts. Der Ordnername kann abweichen.
+Falls `origin` dort noch auf die bisherige Repository-Adresse zeigt, stelle
+ihn im vorhandenen Checkout um:
 
 ```bash
-cd ~/Universal_Model_Catalog_-_API_Discovery_V1
-git pull --ff-only origin master
+git remote set-url origin https://github.com/dwhr-pi/Universal_Model_Catalog_-_API_Discovery.git
 ```
 
 ## 3. Versionsstand prüfen
 
-Bei der letzten Prüfung enthielt das Repository `.gitattributes`, `README.md` und `model_catalog.sh` in Version V1.1. `apply_config.py` fehlte. Jan.ai, FreeLLMs und die Auto-Konfiguration erfordern das V2.2-Paket. Dieser Befund wurde für diese Markdown-Fassung nicht erneut live überprüft.
+Der Hauptordner enthält den aktuellen Launcher. Die Versionsunterordner enthalten ältere Paketstände.
 
 ```bash
-ls -lah
-grep 'UNIVERSAL MODEL CATALOG' model_catalog.sh
+git status -sb
+git log -1 --oneline
 ```
 
 ## 4. Skript starten
 
 ```bash
-cd ~/Universal_Model_Catalog_-_API_Discovery_V1
-chmod 700 model_catalog.sh
-bash -n model_catalog.sh && ./model_catalog.sh
+cd ~/Universal_Model_Catalog_-_API_Discovery
+bash model_catalog.sh
 ```
 
 Nicht mit `sudo` starten.
@@ -136,7 +137,7 @@ done
 Das zuvor bereitgestellte `Universal_Model_Catalog_V2.2.zip` herunterladen. Es enthält `model_catalog.sh`, `apply_config.py` und `README.md`. Bei WSL gegebenenfalls den Windows-Downloadpfad anstelle von `~/Downloads` verwenden.
 
 ```bash
-cd ~/Universal_Model_Catalog_-_API_Discovery_V1
+cd ~/Universal_Model_Catalog_-_API_Discovery
 ```
 
 Die folgenden Schritte in einer Subshell ausführen, damit bei Fehlern keine weiteren Schritte erfolgen. Vorhandene ungesicherte Änderungen vorher mit `git status` prüfen.
@@ -175,7 +176,7 @@ Für den Push ist GitHub-Authentifizierung erforderlich.
 ## 9. V2.2 starten
 
 ```bash
-cd ~/Universal_Model_Catalog_-_API_Discovery_V1
+cd ~/Universal_Model_Catalog_-_API_Discovery
 ./model_catalog.sh
 ```
 
@@ -200,8 +201,9 @@ Zusätzliche Menüpunkte:
 
 | Auswahl | Funktion |
 |---|---|
+| P | Anbieterliste mit 12 Einträgen pro Seite, `W` weiter, `V` zurück, `0` Hauptmenü |
 | I | Vorhandenen V4-Modellkatalog importieren |
-| C | Automatische Konfigurationsvorschau |
+| C | Konfigurationsvorschau in eigener Ansicht. Enter kehrt nach dem Ergebnis zum Hauptmenü zurück. |
 | F | FreeLLMs-Quellen herunterladen |
 | G | Free-API-Kandidaten abfragen |
 
@@ -223,7 +225,7 @@ Im Menü `C` wählen. Sortierung: `a` nach Anbieter, `m` nach Modell, `k` nach K
 ### Linux
 
 ```bash
-cd ~/Universal_Model_Catalog_-_API_Discovery_V1
+cd ~/Universal_Model_Catalog_-_API_Discovery
 python3 apply_config.py qwen ~/.qwen/settings.json
 ```
 
@@ -283,18 +285,42 @@ Die neueste ZIP-Datei kann zur weiteren Auswertung hochgeladen werden. Vor dem T
 
 ## 14. Zukünftige Updates
 
+Ab der Version mit Update-Funktion im Hauptverzeichnis des Checkouts:
+
 ```bash
-cd ~/Universal_Model_Catalog_-_API_Discovery_V1
-git pull --ff-only origin master
-chmod 700 model_catalog.sh
-bash -n model_catalog.sh && ./model_catalog.sh
+cd ~/Universal_Model_Catalog_-_API_Discovery
+bash model_catalog.sh --update && bash model_catalog.sh
 ```
 
-Die Modellkataloge bleiben außerhalb des Repositorys unter `~/ai-model-catalog/discovery/` erhalten.
+Der Updater verwendet den eingerichteten Git-Upstream und erlaubt nur ein
+Fast-Forward. Bei lokalen Inhaltsänderungen oder einer abweichenden Historie
+bricht er ab. Nutze dann `git status -sb` und `git branch -vv`, um den Checkout
+zu prüfen. Der Standard-Datenordner `~/ai-model-catalog/discovery/` liegt
+außerhalb des Checkouts. Das Update liest keine Zugangsdaten aus dem Katalog
+und startet keine API-Abfrage.
+
+Für einen älteren Checkout, dessen Launcher `--update` noch nicht kennt,
+nach Veröffentlichung der neuen Fassung einmal beim eingerichteten Upstream
+aktualisieren. Bei bereits geänderten Dateien zuerst `git status -sb` prüfen.
+
+```bash
+git pull --ff-only
+bash model_catalog.sh
+```
+
+Den Qwen-Desktop-Export kannst du auf Ubuntu aus dem vorhandenen
+Discovery-Ordner erzeugen, etwa für die spätere Verwendung unter Windows:
+
+```bash
+bash model_catalog.sh --export-qwen-desktop --output-dir "$HOME"
+```
+
+Für einen vorhandenen ZIP-Katalog ergänze `--catalog-zip /pfad/zum/katalog.zip`.
+Der Export ruft die öffentliche OpenRouter-Modellliste ab und legt ein
+JSON-Fragment im Ausgabeordner ab.
 
 ## Prüfstatus und Einschränkungen
 
-- Der letzte GitHub-Prüfstand war V1.1; V2.2 muss gegebenenfalls noch veröffentlicht werden.
 - Diese Anleitung verändert das Repository nicht selbst.
 - Die Installation und Konfigurationsübernahme auf dem Zielsystem wurden nicht live getestet.
 - Jan.ai und FreeLLMs sind in V2.2 als Discovery-Erweiterungen vorgesehen; Jan selbst wird noch nicht automatisch konfiguriert.

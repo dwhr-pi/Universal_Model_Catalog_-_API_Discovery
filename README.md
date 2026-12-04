@@ -63,6 +63,9 @@ Bei einem abweichenden Downloadordner den Pfad entsprechend anpassen.
 
 ## 5. Bedienung
 
+Baidu, Yandex, der JSON-Katalogexport und die Ausgabeprüfung sind in der
+[Anleitung zu Discovery und Integrität](docs/BAIDU_YANDEX_INTEGRITY.md) beschrieben.
+
 ```text
 === UNIVERSAL MODEL CATALOG V2.2 ===
 Anbieter

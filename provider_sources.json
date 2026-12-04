@@ -1,0 +1,544 @@
+{
+  "checked_on": "2026-12-04",
+  "providers": [
+    {
+      "id": "baidu-qianfan-cn",
+      "base_url": "https://qianfan.baidubce.com/v2",
+      "adapter": "openai",
+      "auth": "bearer",
+      "key_env": "QIANFAN_CN_API_KEY",
+      "website_url": "https://qianfan.cloud.baidu.com/",
+      "api_key_url": "https://console.bce.baidu.com/iam/#/iam/apikey/list",
+      "source_url": "https://cloud.baidu.com/doc/qianfan-api/s/5mwbqlqos",
+      "kind": "api"
+    },
+    {
+      "id": "baidu-qianfan-international",
+      "base_url": "https://api.baiduqianfan.ai",
+      "auth": "bearer",
+      "key_env": "QIANFAN_INTL_API_KEY",
+      "website_url": "https://intl.cloud.baidu.com/",
+      "source_url": "https://intl.cloud.baidu.com/en/doc/qianfan/s/tmt6xp4tx",
+      "kind": "api",
+      "path": "/v2/overseas/team/tokenplan",
+      "adapter": "qianfan-tokenplan",
+      "inference_base_url": "https://api.baiduqianfan.ai/v1"
+    },
+    {
+      "id": "baidu-ernie-local",
+      "base_url": "http://127.0.0.1:8180/v1",
+      "adapter": "openai",
+      "auth": "none",
+      "source_url": "https://github.com/PaddlePaddle/FastDeploy/blob/develop/docs/get_started/quick_start.md",
+      "website_url": "https://ernie.baidu.com/",
+      "kind": "api"
+    },
+    {
+      "id": "yandex-ai-studio",
+      "base_url": "https://ai.api.cloud.yandex.net/v1",
+      "adapter": "openai",
+      "auth": "yandex",
+      "key_env": "YANDEX_API_KEY",
+      "folder_env": "YANDEX_FOLDER_ID",
+      "iam_env": "YANDEX_IAM_TOKEN",
+      "website_url": "https://aistudio.yandex.ru/",
+      "source_url": "https://aistudio.yandex.ru/en/docs/ai-studio/operations/models/get",
+      "kind": "api"
+    },
+    {
+      "id": "baidu-ai-studio",
+      "source_url": "https://aistudio.baidu.com/modelsoverview",
+      "kind": "documentation"
+    },
+    {
+      "id": "baidu-huggingface",
+      "source_url": "https://huggingface.co/baidu",
+      "base_url": "https://huggingface.co",
+      "path": "/api/models",
+      "adapter": "hf-baidu",
+      "auth": "none",
+      "kind": "api"
+    },
+    {
+      "id": "baidu-github",
+      "source_url": "https://github.com/PaddlePaddle/ERNIE",
+      "kind": "documentation"
+    },
+    {
+      "id": "baidu-openrouter",
+      "source_url": "https://openrouter.ai/baidu",
+      "kind": "documentation"
+    },
+    {
+      "id": "yandex-local",
+      "source_url": "https://github.com/yandex/YaLM-100B",
+      "kind": "documentation"
+    }
+  ],
+  "models": [
+    {
+      "provider": "yandex-ai-studio",
+      "id": "gpt://{folder}/aliceai-llm",
+      "manufacturer": "Yandex",
+      "family": "Alice AI",
+      "kind": "text",
+      "context_window": 131072,
+      "source": "https://aistudio.yandex.ru/en/docs/ai-studio/concepts/generation/models"
+    },
+    {
+      "provider": "yandex-ai-studio",
+      "id": "gpt://{folder}/aliceai-llm-flash",
+      "manufacturer": "Yandex",
+      "family": "Alice AI",
+      "kind": "text",
+      "context_window": 65536,
+      "source": "https://aistudio.yandex.ru/en/docs/ai-studio/concepts/generation/models"
+    },
+    {
+      "provider": "yandex-ai-studio",
+      "id": "gpt://{folder}/yandexgpt-5.1",
+      "manufacturer": "Yandex",
+      "family": "YandexGPT",
+      "kind": "text",
+      "context_window": 32768,
+      "source": "https://aistudio.yandex.ru/en/docs/ai-studio/concepts/generation/models"
+    },
+    {
+      "provider": "yandex-ai-studio",
+      "id": "gpt://{folder}/yandexgpt-5-pro",
+      "manufacturer": "Yandex",
+      "family": "YandexGPT",
+      "kind": "text",
+      "context_window": 32768,
+      "source": "https://aistudio.yandex.ru/en/docs/ai-studio/concepts/generation/models"
+    },
+    {
+      "provider": "yandex-ai-studio",
+      "id": "gpt://{folder}/glm-5.4",
+      "manufacturer": "Z.ai",
+      "family": "GLM",
+      "kind": "text",
+      "context_window": 262144,
+      "source": "https://aistudio.yandex.ru/en/docs/ai-studio/concepts/generation/models",
+      "canonical_model": "z-ai/glm-5.4"
+    },
+    {
+      "provider": "yandex-ai-studio",
+      "id": "gpt://{folder}/deepseek-v4.1-flash",
+      "manufacturer": "DeepSeek",
+      "family": "DeepSeek V4",
+      "kind": "text",
+      "context_window": 1048576,
+      "source": "https://aistudio.yandex.ru/en/docs/ai-studio/concepts/generation/models"
+    },
+    {
+      "provider": "yandex-ai-studio",
+      "id": "gpt://{folder}/qwen3.6-35b-a3b",
+      "manufacturer": "Alibaba",
+      "family": "Qwen",
+      "kind": "multimodal",
+      "context_window": 262144,
+      "source": "https://aistudio.yandex.ru/en/docs/ai-studio/concepts/generation/models"
+    },
+    {
+      "provider": "yandex-ai-studio",
+      "id": "art://{folder}/aliceai-image-art-3.0",
+      "manufacturer": "Yandex",
+      "family": "Alice AI ART",
+      "kind": "image",
+      "context_window": null,
+      "source": "https://aistudio.yandex.ru/en/docs/ai-studio/concepts/generation/models"
+    },
+    {
+      "provider": "yandex-ai-studio",
+      "id": "gpt://{folder}/speech-realtime-deepseek-v4-flash",
+      "manufacturer": "DeepSeek",
+      "family": "Speech Realtime",
+      "kind": "speech",
+      "context_window": null,
+      "source": "https://aistudio.yandex.ru/en/docs/ai-studio/concepts/generation/models"
+    },
+    {
+      "provider": "yandex-ai-studio",
+      "id": "gpt://{folder}/speech-realtime-max-tts-live/latest",
+      "manufacturer": "Yandex",
+      "family": "Speech Realtime",
+      "kind": "speech",
+      "context_window": null,
+      "source": "https://aistudio.yandex.ru/en/docs/ai-studio/concepts/generation/models"
+    },
+    {
+      "provider": "yandex-ai-studio",
+      "id": "gpt://{folder}/speech-realtime-tts-live/latest",
+      "manufacturer": "Yandex",
+      "family": "Speech Realtime",
+      "kind": "speech",
+      "context_window": null,
+      "source": "https://aistudio.yandex.ru/en/docs/ai-studio/concepts/generation/models"
+    },
+    {
+      "provider": "yandex-ai-studio",
+      "id": "emb://{folder}/text-embeddings/latest",
+      "manufacturer": "Yandex",
+      "family": "Text Embeddings",
+      "kind": "embedding",
+      "context_window": null,
+      "source": "https://aistudio.yandex.ru/en/docs/ai-studio/operations/models/get"
+    },
+    {
+      "provider": "baidu-huggingface",
+      "id": "baidu/ERNIE-4.5-VL-28B-A3B-Thinking",
+      "manufacturer": "Baidu",
+      "family": "ERNIE 4.5",
+      "kind": "multimodal",
+      "context_window": null,
+      "source": "https://github.com/PaddlePaddle/ERNIE",
+      "huggingface": "https://huggingface.co/baidu/ERNIE-4.5-VL-28B-A3B-Thinking"
+    },
+    {
+      "provider": "baidu-huggingface",
+      "id": "baidu/ERNIE-4.5-0.3B-Paddle",
+      "manufacturer": "Baidu",
+      "family": "ERNIE 4.5",
+      "kind": "text",
+      "context_window": null,
+      "source": "https://github.com/PaddlePaddle/ERNIE",
+      "huggingface": "https://huggingface.co/baidu/ERNIE-4.5-0.3B-Paddle"
+    },
+    {
+      "provider": "yandex-local",
+      "id": "YaLM-100B",
+      "manufacturer": "Yandex",
+      "family": "YaLM",
+      "kind": "text",
+      "context_window": null,
+      "source": "https://github.com/yandex/YaLM-100B",
+      "local": true,
+      "open_weights": true,
+      "github": "https://github.com/yandex/YaLM-100B",
+      "total_parameters": 100000000000
+    },
+    {
+      "provider": "baidu-qianfan-international",
+      "id": "ernie-5.5-flash-preview",
+      "manufacturer": "Baidu",
+      "family": "ERNIE",
+      "kind": "text",
+      "source": "https://intl.cloud.baidu.com/en/doc/qianfan/s/7m95lyy43-intl-en",
+      "prices": {
+        "status": "paid",
+        "currency": "USD",
+        "unit": "million_tokens",
+        "input": 0.28,
+        "cache_read": 0.028,
+        "output": 1.13,
+        "rpm": 60,
+        "tpm": 1000000,
+        "source": "https://intl.cloud.baidu.com/en/doc/qianfan/s/Jm8r1826a-intl-en"
+      },
+      "canonical_model": "baidu/ernie-5.5-flash-preview"
+    },
+    {
+      "provider": "baidu-qianfan-international",
+      "id": "ernie-light-dt-1.0",
+      "manufacturer": "Baidu",
+      "family": "ERNIE",
+      "kind": "text",
+      "source": "https://intl.cloud.baidu.com/en/doc/qianfan/s/7m95lyy43-intl-en",
+      "prices": {
+        "status": "paid",
+        "currency": "USD",
+        "unit": "million_tokens",
+        "input": 1.13,
+        "cache_read": 0.113,
+        "output": 3.94,
+        "rpm": 60,
+        "tpm": 1000000,
+        "source": "https://intl.cloud.baidu.com/en/doc/qianfan/s/Jm8r1826a-intl-en"
+      }
+    },
+    {
+      "provider": "baidu-qianfan-international",
+      "id": "deepseek-v4.1-flash-1017",
+      "manufacturer": "DeepSeek",
+      "family": "DeepSeek V4",
+      "kind": "multimodal",
+      "source": "https://intl.cloud.baidu.com/en/doc/qianfan/s/7m95lyy43-intl-en",
+      "prices": {
+        "status": "paid",
+        "currency": "USD",
+        "unit": "million_tokens",
+        "input": 0.28,
+        "cache_read": 0.006,
+        "output": 1.13,
+        "rpm": 60,
+        "tpm": 1000000,
+        "source": "https://intl.cloud.baidu.com/en/doc/qianfan/s/Jm8r1826a-intl-en"
+      }
+    },
+    {
+      "provider": "baidu-qianfan-international",
+      "id": "deepseek-v4-pro-0813",
+      "manufacturer": "DeepSeek",
+      "family": "DeepSeek V4",
+      "kind": "text",
+      "source": "https://intl.cloud.baidu.com/en/doc/qianfan/s/7m95lyy43-intl-en",
+      "prices": {
+        "status": "paid",
+        "currency": "USD",
+        "unit": "million_tokens",
+        "input": 1.32,
+        "cache_read": 0.132,
+        "output": 3.96,
+        "rpm": 60,
+        "tpm": 1000000,
+        "source": "https://intl.cloud.baidu.com/en/doc/qianfan/s/Jm8r1826a-intl-en"
+      }
+    },
+    {
+      "provider": "baidu-qianfan-international",
+      "id": "deepseek-v4-pro",
+      "manufacturer": "DeepSeek",
+      "family": "DeepSeek V4",
+      "kind": "text",
+      "source": "https://intl.cloud.baidu.com/en/doc/qianfan/s/7m95lyy43-intl-en",
+      "prices": {
+        "status": "paid",
+        "currency": "USD",
+        "unit": "million_tokens",
+        "input": 1.69,
+        "cache_read": 0.14,
+        "output": 3.38,
+        "rpm": 60,
+        "tpm": 150000,
+        "source": "https://intl.cloud.baidu.com/en/doc/qianfan/s/Jm8r1826a-intl-en"
+      }
+    },
+    {
+      "provider": "baidu-qianfan-international",
+      "id": "deepseek-v4-flash-0731",
+      "manufacturer": "DeepSeek",
+      "family": "DeepSeek V4",
+      "kind": "text",
+      "source": "https://intl.cloud.baidu.com/en/doc/qianfan/s/7m95lyy43-intl-en",
+      "prices": {
+        "status": "paid",
+        "currency": "USD",
+        "unit": "million_tokens",
+        "input": 0.44,
+        "cache_read": 0.044,
+        "output": 1.32,
+        "rpm": 60,
+        "tpm": 150000,
+        "source": "https://intl.cloud.baidu.com/en/doc/qianfan/s/Jm8r1826a-intl-en"
+      }
+    },
+    {
+      "provider": "baidu-qianfan-international",
+      "id": "deepseek-v4-flash",
+      "manufacturer": "DeepSeek",
+      "family": "DeepSeek V4",
+      "kind": "text",
+      "source": "https://intl.cloud.baidu.com/en/doc/qianfan/s/7m95lyy43-intl-en",
+      "prices": {
+        "status": "paid",
+        "currency": "USD",
+        "unit": "million_tokens",
+        "input": 0.14,
+        "cache_read": 0.028,
+        "output": 0.28,
+        "rpm": 60,
+        "tpm": 150000,
+        "source": "https://intl.cloud.baidu.com/en/doc/qianfan/s/Jm8r1826a-intl-en"
+      }
+    },
+    {
+      "provider": "baidu-qianfan-international",
+      "id": "deepseek-v3.2",
+      "manufacturer": "DeepSeek",
+      "family": "DeepSeek V3",
+      "kind": "text",
+      "source": "https://intl.cloud.baidu.com/en/doc/qianfan/s/7m95lyy43-intl-en",
+      "prices": {
+        "status": "paid",
+        "currency": "USD",
+        "unit": "million_tokens",
+        "input": 0.28,
+        "cache_read": 0.028,
+        "output": 0.42,
+        "rpm": 5000,
+        "tpm": 1000000,
+        "source": "https://intl.cloud.baidu.com/en/doc/qianfan/s/Jm8r1826a-intl-en"
+      }
+    },
+    {
+      "provider": "baidu-qianfan-international",
+      "id": "glm-5.4",
+      "manufacturer": "Z.ai",
+      "family": "GLM",
+      "kind": "text",
+      "source": "https://intl.cloud.baidu.com/en/doc/qianfan/s/7m95lyy43-intl-en",
+      "prices": {
+        "status": "paid",
+        "currency": "USD",
+        "unit": "million_tokens",
+        "input": 1.4,
+        "cache_read": 0.26,
+        "output": 4.4,
+        "rpm": 60,
+        "tpm": 1000000,
+        "source": "https://intl.cloud.baidu.com/en/doc/qianfan/s/Jm8r1826a-intl-en"
+      },
+      "canonical_model": "z-ai/glm-5.4"
+    },
+    {
+      "provider": "baidu-qianfan-international",
+      "id": "glm-5.3",
+      "manufacturer": "Z.ai",
+      "family": "GLM",
+      "kind": "text",
+      "source": "https://intl.cloud.baidu.com/en/doc/qianfan/s/7m95lyy43-intl-en",
+      "prices": {
+        "status": "paid",
+        "currency": "USD",
+        "unit": "million_tokens",
+        "input": 1.4,
+        "cache_read": 0.26,
+        "output": 4.4,
+        "rpm": 60,
+        "tpm": 1000000,
+        "source": "https://intl.cloud.baidu.com/en/doc/qianfan/s/Jm8r1826a-intl-en"
+      }
+    },
+    {
+      "provider": "baidu-qianfan-international",
+      "id": "glm-5.2-fast",
+      "manufacturer": "Z.ai",
+      "family": "GLM",
+      "kind": "text",
+      "source": "https://intl.cloud.baidu.com/en/doc/qianfan/s/7m95lyy43-intl-en",
+      "prices": {
+        "status": "paid",
+        "currency": "USD",
+        "unit": "million_tokens",
+        "input": 2.25,
+        "cache_read": 0.56,
+        "output": 7.88,
+        "rpm": 60,
+        "tpm": 250000,
+        "source": "https://intl.cloud.baidu.com/en/doc/qianfan/s/Jm8r1826a-intl-en"
+      }
+    },
+    {
+      "provider": "baidu-qianfan-international",
+      "id": "kimi-k2.6",
+      "manufacturer": "Moonshot AI",
+      "family": "Kimi",
+      "kind": "text",
+      "source": "https://intl.cloud.baidu.com/en/doc/qianfan/s/7m95lyy43-intl-en",
+      "prices": {
+        "status": "paid",
+        "currency": "USD",
+        "unit": "million_tokens",
+        "input": 0.95,
+        "cache_read": 0.16,
+        "output": 4,
+        "rpm": 60,
+        "tpm": 250000,
+        "source": "https://intl.cloud.baidu.com/en/doc/qianfan/s/Jm8r1826a-intl-en"
+      }
+    },
+    {
+      "provider": "baidu-qianfan-international",
+      "id": "mimo-v2.5",
+      "manufacturer": "Xiaomi",
+      "family": "MiMo",
+      "kind": "text",
+      "source": "https://intl.cloud.baidu.com/en/doc/qianfan/s/7m95lyy43-intl-en",
+      "prices": {
+        "status": "paid",
+        "currency": "USD",
+        "unit": "million_tokens",
+        "input": 0.14,
+        "cache_read": 0.0028,
+        "output": 0.28,
+        "rpm": 60,
+        "tpm": 250000,
+        "source": "https://intl.cloud.baidu.com/en/doc/qianfan/s/Jm8r1826a-intl-en"
+      }
+    },
+    {
+      "provider": "openrouter",
+      "id": "baidu/ernie-5.5-flash-preview:free",
+      "manufacturer": "Baidu",
+      "family": "ERNIE",
+      "kind": "text",
+      "context_window": 1024000,
+      "max_output_tokens": 1024000,
+      "release_date": "2026-11-10",
+      "coding": true,
+      "tool_calling": true,
+      "structured_output": true,
+      "source": "https://openrouter.ai/baidu/ernie-5.5-flash-preview%3Afree",
+      "prices": {
+        "status": "openrouter_free",
+        "currency": "USD",
+        "unit": "token",
+        "input": 0,
+        "output": 0,
+        "source": "https://openrouter.ai/baidu/ernie-5.5-flash-preview%3Afree"
+      },
+      "canonical_model": "baidu/ernie-5.5-flash-preview",
+      "total_parameters": 280000000000,
+      "active_parameters": 14000000000
+    }
+  ],
+  "services": [
+    {
+      "provider": "yandex-ai-studio",
+      "id": "speechkit",
+      "kind": "speech",
+      "source": "https://yandex.cloud/en/docs/iam/concepts/authorization/api-key"
+    },
+    {
+      "provider": "yandex-ai-studio",
+      "id": "translate",
+      "kind": "translation",
+      "source": "https://yandex.cloud/en/docs/iam/concepts/authorization/api-key"
+    },
+    {
+      "provider": "yandex-ai-studio",
+      "id": "vision-ocr",
+      "kind": "ocr",
+      "source": "https://yandex.cloud/en/docs/iam/concepts/authorization/api-key"
+    },
+    {
+      "provider": "yandex-ai-studio",
+      "id": "search-api",
+      "kind": "search",
+      "source": "https://yandex.cloud/en/docs/iam/concepts/authorization/api-key"
+    }
+  ],
+  "registration": {
+    "baidu-qianfan-cn": {
+      "account_required": true,
+      "source": "https://cloud.baidu.com/doc/qianfan-api/s/5mwbqlqos",
+      "historical_offer": {
+        "status": "expired",
+        "kind": "trial",
+        "source": "https://cloud.baidu.com/survey/flagship-model.html"
+      }
+    },
+    "baidu-qianfan-international": {
+      "account_required": true,
+      "source": "https://intl.cloud.baidu.com/en/doc/qianfan/s/qm8qxemze-intl-en"
+    },
+    "yandex-ai-studio": {
+      "account_required": true,
+      "service_account_required": true,
+      "billing_source": "https://yandex.cloud/en/docs/getting-started/individuals/registration",
+      "trial_source": "https://yandex.cloud/en/docs/billing/concepts/trial-period",
+      "source": "https://aistudio.yandex.ru/en/docs/ai-studio/operations/models/get"
+    }
+  }
+}

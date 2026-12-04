@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 umask 077
-if [[ ${1:-} == --update || ${1:-} == --export-qwen-desktop ]]; then
+if [[ ${1:-} == --update || ${1:-} == --export-qwen-desktop || ${1:-} == --catalog ]]; then
     command="$1"
     shift
     script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
     if [[ $command == --export-qwen-desktop ]]; then
         exec python3 "$script_dir/export_qwen_desktop.py" "$@"
+    fi
+    if [[ $command == --catalog ]]; then
+        exec python3 "$script_dir/provider_catalog.py" "$@"
     fi
     if (( $# )); then
         printf 'Aufruf: bash model_catalog.sh --update\n' >&2
@@ -38,6 +41,8 @@ if [[ ${1:-} == --update || ${1:-} == --export-qwen-desktop ]]; then
 fi
 exec python3 - "${BASH_SOURCE[0]}" "$@" <<'PY'
 import json, os, sys, csv, shlex, io, pathlib, urllib.request, urllib.parse, urllib.error, getpass, datetime, tempfile, zipfile, re, subprocess
+sys.path.insert(0, str(pathlib.Path(sys.argv[1]).resolve().parent))
+import provider_catalog
 root=pathlib.Path(os.environ.get('MODEL_CATALOG_DIR',str(pathlib.Path.home()/'ai-model-catalog'/'discovery')))
 root.mkdir(parents=True,exist_ok=True)
 registry=root/'providers.json'
@@ -143,6 +148,7 @@ for pid,base,site,portal in free_candidates:
     defaults.append(entry(pid,base,auth="none" if pid=="ovh-anonymous" else "optional" if pid in ("llm7","kilo") else "bearer"))
     link_metadata[pid]=dict(website_url=site,api_key_url=portal,api_key_note="Discovery-Kandidat: Portal und Tarif vor Nutzung prüfen.", discovery_source="community", free_access_verified=False)
 
+defaults.extend(provider_catalog.api_entries())
 if not registry.exists(): save(registry,defaults)
 providers=json.loads(registry.read_text())
 changed=False
@@ -176,13 +182,27 @@ def ask(s):
         print(s,end='',flush=True); return tty.readline().strip()
 def fetch(e):
     id=e['id']; base=e['base_url'].rstrip('/'); path=e['path']; adapter=e['adapter']; auth=e['auth']; u=urllib.parse.urlsplit(base)
+    official = provider_catalog.official_entry(e)
     if not re.fullmatch(r'[a-zA-Z0-9_-]+',id) or u.username or u.password or u.query or u.fragment or not path.startswith('/') or path.startswith('//') or '?' in path or '#' in path: raise ValueError('Ungültige Konfiguration')
     if u.scheme!='https' and not (u.scheme=='http' and u.hostname in ('localhost','127.0.0.1','::1')): raise ValueError('HTTPS erforderlich (außer Loopback)')
     print('\n'+id+' | '+base+path)
     show_links(e)
     if ask('Abfragen? [j/N]: ').lower()!='j': return 'ÜBERSPRUNGEN'
     headers={'Accept':'application/json'}
-    if auth!='none':
+    folder = ''
+    if official and auth != 'none':
+        settings = dict(official)
+        if auth == 'yandex':
+            folder = os.environ.get(official['folder_env'], '')
+            if not folder:
+                raise ValueError('YANDEX_FOLDER_ID fehlt.')
+            if os.environ.get(official['iam_env']) and ask('IAM-Token statt API-Key verwenden? [j/N]: ').lower() == 'j':
+                settings.update(key_env=official['iam_env'], credential_type='iam')
+        key = credential(settings)
+        if not key:
+            return 'ÜBERSPRUNGEN'
+        headers.update(provider_catalog.credential_headers(settings, key, folder))
+    elif auth!='none':
         key=credential(e)
         if not key and auth!='optional': return 'ÜBERSPRUNGEN'
         if key:
@@ -196,13 +216,32 @@ def fetch(e):
         if adapter=='alibaba': q={'language':'en-US','page_no':page,'page_size':20}
         if adapter=='gemini': q={'pageSize':1000,**({'pageToken':token} if token else {})}
         if adapter=='anthropic': q={'limit':100,**({'after_id':token} if token else {})}
+        if adapter=='hf-baidu': q={'author':'baidu'}
+        request_data = None
+        if official and adapter == 'qianfan-tokenplan':
+            q = {'Action': 'DescribeSupportModels'}
+            headers['Content-Type'] = 'application/json'
+            request_data = b'{}'
         url=base+path+('?' + urllib.parse.urlencode(q) if q else '')
-        with opener.open(urllib.request.Request(url,headers=headers,method='GET'),timeout=60) as r: d=json.load(r)
-        batch=d['output']['models'] if adapter=='alibaba' else d['models'] if adapter in ('gemini','ollama') else d['data']
+        if adapter == 'hf-baidu' and token:
+            url = token
+        with opener.open(urllib.request.Request(url,headers=headers,data=request_data),timeout=60) as r:
+            body = r.read(8 * 1024 * 1024 + 1)
+            if len(body) > 8 * 1024 * 1024:
+                raise ValueError('Modelllistenantwort zu groß')
+            d = json.loads(body)
+            if adapter == 'hf-baidu':
+                d, token = provider_catalog.hf_baidu_page(d, ','.join(r.headers.get_all('Link', [])))
+        batch=(d if adapter=='hf-baidu' else
+               provider_catalog.tokenplan_rows(d) if adapter=='qianfan-tokenplan' else
+               d['output']['models'] if adapter=='alibaba' else d['models'] if adapter in ('gemini','ollama') else d['data'])
         if not isinstance(batch,list): raise ValueError('Keine Modellliste')
         ids=[m.get('id') or m.get('model') or m.get('name') for m in batch]
         if any(not isinstance(i,str) or not i for i in ids) or len(set(ids))!=len(ids) or seen.intersection(ids): raise ValueError('Fehlende oder doppelte Modell-ID')
-        seen.update(ids); pages.append(d); rows.extend(dict(id=i,metadata=m) for i,m in zip(ids,batch)); print(f'Seite {page}: {len(batch)} Modelle')
+        seen.update(ids)
+        if id not in ('baidu-qianfan-cn', 'baidu-qianfan-international', 'yandex-ai-studio', 'baidu-huggingface'):
+            pages.append(d)
+        rows.extend(dict(id=i,metadata=m) for i,m in zip(ids,batch)); print(f'Seite {page}: {len(batch)} Modelle')
         if adapter=='alibaba':
             if len(batch)<20: break
         elif adapter=='gemini':
@@ -212,11 +251,19 @@ def fetch(e):
             if not d.get('has_more'): break
             token=d.get('last_id');
             if not token: raise ValueError('Pagination unvollständig')
+        elif adapter=='hf-baidu':
+            if not token: break
         else:
             if d.get('has_more') or d.get('next') or d.get('nextPageToken'): raise ValueError('Nicht unterstützte Pagination')
             break
     else: raise ValueError('Seitenlimit erreicht')
-    save(root/(id+'.catalog.json'),dict(provider=e,fetched_at=datetime.datetime.now(datetime.timezone.utc).isoformat(),model_count=len(rows),inference_tested=False,free_access_verified=False,data=rows,raw_pages=pages)); return f'OK ({len(rows)})'
+    if id == 'yandex-ai-studio':
+        rows, pages = provider_catalog.yandex_public_rows(rows, folder), []
+    elif id == 'baidu-qianfan-cn':
+        rows, pages = provider_catalog.qianfan_public_rows(rows), []
+    elif id == 'baidu-qianfan-international':
+        pages = []
+    save(root/(id+'.catalog.json'),dict(provider=official or e,fetched_at=datetime.datetime.now(datetime.timezone.utc).isoformat(),model_count=len(rows),inference_tested=False,free_access_verified=False,data=rows,raw_pages=pages)); return f'OK ({len(rows)})'
 def run(es):
     results={}
     for e in es:
@@ -237,6 +284,8 @@ def export():
 # V2: separate credentials and preview-only configuration exports.
 keys={}
 def envname(e):
+    if e.get('key_env') and any(p['id'] == e['id'] for p in provider_catalog.api_entries()):
+        return e['key_env']
     return 'UMC_'+e['id'].upper().replace('-','_')+'_'+__import__('hashlib').sha256(e['id'].encode()).hexdigest()[:8].upper()+'_API_KEY'
 def credential(e):
     n=envname(e)
@@ -292,6 +341,10 @@ def configs():
     scope=ask('Nur lokale Kandidaten [Enter] oder Cloud-VORSCHAU [cloud]: ')
     q={}; oc={}; excluded=[]; seen=set(); required=set()
     for e,i,m,old,stamp,cost,chat,tools,thinking in rows:
+        if e['id'] in ('baidu-qianfan-cn', 'baidu-qianfan-international', 'baidu-ernie-local',
+                       'baidu-huggingface', 'yandex-ai-studio'):
+            excluded.append({'provider':e['id'],'id':i,'reason':'client routing contract unverified'})
+            continue
         if not chat or (cost!='lokal-kandidat' and scope!='cloud') or old.get('access_status')=='payment_required':
             excluded.append({'provider':e['id'],'id':i,'reason':'cost/payment or chat not established'}); continue
         adapter=e['adapter']; base=e.get('inference_base_url',e['base_url']); proto='openai'; api='openai-completions'

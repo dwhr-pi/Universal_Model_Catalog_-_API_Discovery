@@ -1,0 +1,6 @@
+__pycache__/
+.env
+.env.*
+!.env.example
+private-credentials.sh
+integrity-reports/
